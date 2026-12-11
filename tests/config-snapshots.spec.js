@@ -19,6 +19,13 @@ describe("language questions", () => {
 			name: "shell",
 		});
 	});
+
+	test("includes Docker", () => {
+		expect(langQuestions[0].choices).toContainEqual({
+			message: "Dockerfiles and Containerfiles",
+			name: "docker",
+		});
+	});
 });
 
 const __filename = fileURLToPath(import.meta.url); // eslint-disable-line no-underscore-dangle -- commonjs convention
@@ -106,6 +113,14 @@ describe("generate config for esm projects", () => {
 			answers: { languages: ["shell"], purpose: "syntax" },
 		},
 		{
+			name: "esm-docker-syntax",
+			answers: { languages: ["docker"], purpose: "syntax" },
+		},
+		{
+			name: "esm-docker-problems",
+			answers: { languages: ["docker"], purpose: "problems" },
+		},
+		{
 			name: "esm-shell-problems",
 			answers: { languages: ["shell"], purpose: "problems" },
 		},
@@ -113,6 +128,17 @@ describe("generate config for esm projects", () => {
 			name: "esm-javascript-shell-problems",
 			answers: {
 				languages: ["javascript", "shell"],
+				purpose: "problems",
+				moduleType: "esm",
+				framework: "none",
+				useTs: false,
+				env: ["node"],
+			},
+		},
+		{
+			name: "esm-javascript-docker-problems",
+			answers: {
+				languages: ["javascript", "docker"],
 				purpose: "problems",
 				moduleType: "esm",
 				framework: "none",
@@ -328,6 +354,10 @@ describe("generate config for cjs projects", () => {
 		{
 			name: "cjs-shell-problems",
 			answers: { languages: ["shell"], purpose: "problems" },
+		},
+		{
+			name: "cjs-docker-problems",
+			answers: { languages: ["docker"], purpose: "problems" },
 		},
 	];
 
