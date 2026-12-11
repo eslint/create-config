@@ -1,0 +1,18 @@
+{
+  "configContent": "import docker from "@eslint/docker";
+import { defineConfig } from "eslint/config";
+
+export default defineConfig([
+  { ignores: ["**/*.js", "**/*.cjs", "**/*.mjs"] },
+  { files: ["**/Dockerfile", "**/Dockerfile.*", "**/*.dockerfile", "**/Containerfile"], plugins: { docker }, language: "docker/dockerfile", extends: ["docker/recommended"] },
+]);
+",
+  "configFilename": "eslint.config.js",
+  "devDependencies": [
+    "eslint",
+    "@eslint/docker",
+  ],
+  "installFlags": [
+    "-D",
+  ],
+}
