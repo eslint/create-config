@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/eslint/create-config/compare/create-config-v3.2.0...create-config-v3.3.0) (2026-12-13)
+
+
+### Features
+
+* add Docker language support ([#282](https://github.com/eslint/create-config/issues/282)) ([29ebea7](https://github.com/eslint/create-config/commit/29ebea7e15f5857774a0a8fbff19b70a6cc766e3))
+
 ## [3.2.0](https://github.com/eslint/create-config/compare/create-config-v3.1.0...create-config-v3.2.0) (2026-11-19)
 
 
