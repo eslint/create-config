@@ -188,6 +188,25 @@ describe("generate config for esm projects", () => {
 		});
 	});
 
+	test("env order does not affect the generated config", async () => {
+		const [first, second] = await Promise.all(
+			[
+				["browser", "node"],
+				["node", "browser"],
+			].map(async env => {
+				const generator = new ConfigGenerator({
+					cwd: esmProjectDir,
+					answers: { purpose: "problems", moduleType: "esm", env },
+				});
+
+				await generator.calc();
+				return generator.result.configContent;
+			}),
+		);
+
+		expect(second).toBe(first);
+	});
+
 	test("sub dir", async () => {
 		const sub = join(__filename, "../fixtures/esm-project/sub");
 		const generator = new ConfigGenerator({

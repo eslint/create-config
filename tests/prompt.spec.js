@@ -7,36 +7,55 @@
 // Requirements
 //------------------------------------------------------------------------------
 
+import { PassThrough } from "node:stream";
+import { cancel } from "@clack/prompts";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PromptCancelError, promptQuestions } from "../lib/prompt.js";
+import { promptQuestions } from "../lib/prompt.js";
+import {
+	addJitiQuestion,
+	installationQuestions,
+	jsQuestions,
+	langQuestions,
+	mdQuestions,
+} from "../lib/questions.js";
+
+//------------------------------------------------------------------------------
+// Type Definitions
+//------------------------------------------------------------------------------
+
+/**
+ * @import { Answers, Question } from "../lib/prompt.js";
+ */
 
 //-------------------------------------------------------------------------------
 // Helpers
 //-------------------------------------------------------------------------------
 
-const clack = vi.hoisted(() => ({
+vi.mock("@clack/prompts", async importOriginal => ({
+	...(await importOriginal()),
 	cancel: vi.fn(),
-	confirm: vi.fn(),
-	group: vi.fn(),
-	multiselect: vi.fn(),
-	select: vi.fn(),
 }));
 
-vi.mock("@clack/prompts", () => clack);
+const ENTER = "\r";
+const SPACE = " ";
+const CTRL_C = "\x03";
 
 /**
- * Answers each prompt in order, like Clack's group utility.
- * @param {Object<string, Function>} prompts The grouped prompts.
- * @returns {Promise<Object>} The answers to the prompts.
+ * Asks questions and answers each one by pressing keys, like a user would.
+ * @param {Question[]} questions The questions to ask.
+ * @param {Object<string, string>} [keys] The keys to press for each question name. Defaults to Enter.
+ * @returns {Promise<Answers>} The answers to the questions.
  */
-async function answerPrompts(prompts) {
-	const answers = {};
+function answerQuestions(questions, keys = {}) {
+	return promptQuestions(
+		questions.map(question => {
+			const input = new PassThrough();
 
-	for (const [name, prompt] of Object.entries(prompts)) {
-		answers[name] = await prompt({ results: answers });
-	}
+			input.write(keys[question.name] ?? ENTER);
 
-	return answers;
+			return { ...question, input, output: new PassThrough() };
+		}),
+	);
 }
 
 //-------------------------------------------------------------------------------
@@ -45,80 +64,83 @@ async function answerPrompts(prompts) {
 
 describe("promptQuestions()", () => {
 	afterEach(() => {
-		vi.resetAllMocks();
+		vi.restoreAllMocks();
 	});
 
-	it("uses the appropriate Clack prompts and preserves initial values", async () => {
-		clack.group.mockImplementation(answerPrompts);
-		clack.multiselect.mockResolvedValue(["javascript"]);
-		clack.select.mockResolvedValue("problems");
+	it.each([
+		{
+			name: "langQuestions",
+			questions: langQuestions,
+			expected: { languages: ["javascript"], purpose: "problems" },
+		},
+		{
+			name: "jsQuestions",
+			questions: jsQuestions,
+			expected: {
+				moduleType: "esm",
+				framework: "react",
+				useTs: false,
+				env: ["browser"],
+				configFileLanguage: void 0,
+			},
+		},
+		{
+			name: "mdQuestions",
+			questions: mdQuestions,
+			expected: { mdType: "commonmark" },
+		},
+		{
+			name: "addJitiQuestion",
+			questions: addJitiQuestion,
+			expected: { addJiti: true },
+		},
+		{
+			name: "installationQuestions",
+			questions: installationQuestions,
+			expected: { executeInstallation: true, packageManager: "npm" },
+		},
+	])(
+		"returns the default answers for $name",
+		async ({ questions, expected }) => {
+			expect(await answerQuestions(questions)).toStrictEqual(expected);
+		},
+	);
 
-		const answers = await promptQuestions([
-			{
-				type: "multiselect",
-				name: "languages",
-				message: "What do you want to lint?",
-				initialValues: ["javascript"],
-				options: [{ label: "JavaScript", value: "javascript" }],
-			},
-			{
-				type: "select",
-				name: "purpose",
-				message: "How would you like to use ESLint?",
-				initialValue: "problems",
-				options: [{ label: "Find problems", value: "problems" }],
-			},
-		]);
+	it("asks for the config file language when TypeScript is used", async () => {
+		const answers = await answerQuestions(jsQuestions, { useTs: "y" });
+
+		expect(answers.useTs).toBe(true);
+		expect(answers.configFileLanguage).toBe("js");
+	});
+
+	it("skips the package manager question when installation is declined", async () => {
+		const answers = await answerQuestions(installationQuestions, {
+			executeInstallation: "n",
+		});
 
 		expect(answers).toStrictEqual({
-			languages: ["javascript"],
-			purpose: "problems",
+			executeInstallation: false,
+			packageManager: void 0,
 		});
-		expect(clack.multiselect).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({
-				initialValues: ["javascript"],
-			}),
-		);
-		expect(clack.select).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({ initialValue: "problems" }),
-		);
 	});
 
-	it("omits skipped questions from the returned answers", async () => {
-		clack.group.mockImplementation(answerPrompts);
-		clack.confirm.mockResolvedValue(false);
+	it("allows choosing no environment", async () => {
+		const { env } = await answerQuestions(jsQuestions, {
+			env: SPACE + ENTER,
+		});
 
-		const answers = await promptQuestions([
-			{
-				type: "confirm",
-				name: "useTs",
-				message: "Does your project use TypeScript?",
-			},
-			{
-				type: "select",
-				name: "configFileLanguage",
-				message: "Which language should the config use?",
-				options: [{ label: "TypeScript", value: "ts" }],
-				skip({ answers: previousAnswers }) {
-					return !previousAnswers.useTs;
-				},
-			},
-		]);
-
-		expect(answers).toStrictEqual({ useTs: false });
-		expect(clack.select).not.toHaveBeenCalled();
+		expect(env).toStrictEqual([]);
 	});
 
-	it("ends the prompt flow gracefully when a prompt is canceled", async () => {
-		clack.group.mockImplementation(async (_prompts, { onCancel }) =>
-			onCancel(),
-		);
+	it("shows a message and exits with code 0 when a prompt is canceled", async () => {
+		const exit = vi.spyOn(process, "exit").mockImplementation(() => {
+			throw new Error("process.exit() was called");
+		});
 
-		await expect(promptQuestions([])).rejects.toBeInstanceOf(
-			PromptCancelError,
-		);
-		expect(clack.cancel).toHaveBeenCalledExactlyOnceWith(
-			"Operation canceled.",
-		);
+		await expect(
+			answerQuestions(langQuestions, { purpose: CTRL_C }),
+		).rejects.toThrow("process.exit() was called");
+		expect(cancel).toHaveBeenCalledExactlyOnceWith("Operation canceled.");
+		expect(exit).toHaveBeenCalledExactlyOnceWith(0);
 	});
 });

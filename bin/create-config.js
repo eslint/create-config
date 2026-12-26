@@ -6,10 +6,9 @@
  */
 
 import { ConfigGenerator } from "../lib/config-generator.js";
-import { PromptCancelError } from "../lib/prompt.js";
 import { findPackageJson } from "../lib/utils/npm-utils.js";
 import pkg from "../package.json" with { type: "json" };
-import { intro, log } from "@clack/prompts";
+import { intro, outro } from "@clack/prompts";
 import process from "node:process";
 import { parseArgs } from "node:util";
 
@@ -62,14 +61,11 @@ async function init() {
 		await generator.calc();
 		await generator.output();
 	}
+
+	outro("Done.");
 }
 
 init().catch(error => {
-	if (error instanceof PromptCancelError) {
-		// eslint-disable-next-line n/no-process-exit -- exit gracefully on prompt cancellation
-		process.exit(0);
-	}
-	log.error(error instanceof Error ? error.message : String(error));
-	// eslint-disable-next-line n/no-process-exit -- exit gracefully on an unexpected error
+	console.error(error);
 	process.exit(1);
 });
