@@ -1,5 +1,42 @@
 # Changelog
 
+## [3.3.0](https://github.com/eslint/create-config/compare/create-config-v3.2.0...create-config-v3.3.0) (2026-12-13)
+
+
+### Features
+
+* add Docker language support ([#282](https://github.com/eslint/create-config/issues/282)) ([29ebea7](https://github.com/eslint/create-config/commit/29ebea7e15f5857774a0a8fbff19b70a6cc766e3))
+
+## [3.2.0](https://github.com/eslint/create-config/compare/create-config-v3.1.0...create-config-v3.2.0) (2026-11-19)
+
+
+### Features
+
+* replace eslint-plugin-react with [@eslint-react](https://github.com/eslint-react) ([#273](https://github.com/eslint/create-config/issues/273)) ([3ac27b2](https://github.com/eslint/create-config/commit/3ac27b27fec428e7d409d243984ee2e2d1594d6b))
+
+## [3.1.0](https://github.com/eslint/create-config/compare/create-config-v3.0.0...create-config-v3.1.0) (2026-11-06)
+
+
+### Features
+
+* add shell language support ([#277](https://github.com/eslint/create-config/issues/277)) ([6f4fb1f](https://github.com/eslint/create-config/commit/6f4fb1fdcb645f0f42c0786b69b7e971fa0a4367))
+
+
+### Bug Fixes
+
+* scope Vue config to JavaScript, TypeScript, and Vue files ([#274](https://github.com/eslint/create-config/issues/274)) ([0e1e825](https://github.com/eslint/create-config/commit/0e1e825d931057a9015db5c9d8708575603ac10b))
+
+## [3.0.0](https://github.com/eslint/create-config/compare/create-config-v2.0.0...create-config-v3.0.0) (2026-09-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* restrict access to internal modules ([#262](https://github.com/eslint/create-config/issues/262))
+
+### Features
+
+* restrict access to internal modules ([#262](https://github.com/eslint/create-config/issues/262)) ([90f46b0](https://github.com/eslint/create-config/commit/90f46b0d87fd52a09ac7aba8577db2ddaa05c552))
+
 ## [2.0.0](https://github.com/eslint/create-config/compare/create-config-v1.11.0...create-config-v2.0.0) (2026-05-19)
 
 
