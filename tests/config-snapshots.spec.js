@@ -14,16 +14,16 @@ import { join } from "node:path";
 
 describe("language questions", () => {
 	test("includes Shell", () => {
-		expect(langQuestions[0].choices).toContainEqual({
-			message: "Shell scripts (Bash, sh)",
-			name: "shell",
+		expect(langQuestions[0].options).toContainEqual({
+			label: "Shell scripts (Bash, sh)",
+			value: "shell",
 		});
 	});
 
 	test("includes Docker", () => {
-		expect(langQuestions[0].choices).toContainEqual({
-			message: "Dockerfiles and Containerfiles",
-			name: "docker",
+		expect(langQuestions[0].options).toContainEqual({
+			label: "Dockerfiles and Containerfiles",
+			value: "docker",
 		});
 	});
 });
@@ -241,6 +241,25 @@ describe("generate config for esm projects", () => {
 				`./__snapshots__/${item.name}`,
 			);
 		});
+	});
+
+	test("env order does not affect the generated config", async () => {
+		const [first, second] = await Promise.all(
+			[
+				["browser", "node"],
+				["node", "browser"],
+			].map(async env => {
+				const generator = new ConfigGenerator({
+					cwd: esmProjectDir,
+					answers: { purpose: "problems", moduleType: "esm", env },
+				});
+
+				await generator.calc();
+				return generator.result.configContent;
+			}),
+		);
+
+		expect(second).toBe(first);
 	});
 
 	test("sub dir", async () => {

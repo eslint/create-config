@@ -30,7 +30,7 @@ describe("package exports", () => {
 			 * preserve Node.js's `ERR_PACKAGE_PATH_NOT_EXPORTED` error code,
 			 * so we use `createRequire` instead.
 			 */
-			require.resolve("@eslint/create-config/lib/utils/logging.js");
+			require.resolve("@eslint/create-config/lib/utils/npm-utils.js");
 		} catch (caughtError) {
 			error = caughtError;
 		}
