@@ -32,6 +32,7 @@
   "scripts": {
     "lint": "eslint",
     "lint:fix": "eslint --fix",
+    "lint:unused": "knip",
     "fmt": "prettier --write .",
     "fmt:check": "prettier --check .",
     "test": "vitest run --coverage",
@@ -51,6 +52,7 @@
     "@vitest/coverage-v8": "^4.0.18",
     "eslint": "^10.0.0",
     "eslint-config-eslint": "^14.0.0",
+    "knip": "^6.59.0",
     "lint-staged": "^16.2.7",
     "memfs": "^4.0.0",
     "prettier": "3.10.3",
